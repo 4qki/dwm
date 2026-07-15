@@ -1,5 +1,10 @@
 /* See LICENSE file for copyright and license details. */
 
+/* consts */
+#define TERMINAL "ghostty"
+#define TERMCLASS "ghostty"
+#define BROWSER "librewolf"
+
 /* appearance */
 static const unsigned int borderpx  = 2;        /* border pixel of windows */
 static const unsigned int snap      = 32;       /* snap pixel */
@@ -30,6 +35,28 @@ static const char *colors[][3]      = {
 	[SchemeSel]  = { col_gray1, col_cyan,  col_gray2  },
 };
 
+typedef struct {
+	const char *name;
+	const void *cmd;
+} Sp;
+
+const char *spcmd1[] = {"ghostty", "--title=spterm", "--window-width=120", "--window-height=28", NULL };
+const char *spcmd2[] = {"ghostty", "--title=spfm", "--window-width=120", "--window-height=28", "-e", "ranger", NULL };
+const char *spcmd3[] = {"ghostty", "--title=spncm", "--window-width=120", "--window-height=28", "-e", "ncmpcpp", NULL };
+const char *spcmd4[] = {"ghostty", "--title=spclock", "--window-width=120", "--window-height=28", "-e", "tty-clock", "-cC", "6", NULL };
+const char *spcmd5[] = {"ghostty", "--title=spcava", "--window-width=120", "--window-height=28", "-e", "cava", NULL };
+const char *spcmd6[] = {"ghostty", "--title=spmanga", "--window-width=120", "--window-height=28", "-e", "manga-tui", NULL };
+
+static Sp scratchpads[] = {
+	/* name          cmd  */
+	{"spterm",      spcmd1},
+	{"spranger",    spcmd2},
+	{"spncm",       spcmd3},
+	{"spclock",     spcmd4},
+	{"spcava",      spcmd5},
+	{"spmanga",      spcmd6},
+};
+
 /* tagging */
 // static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 static const char *tags[] = { "", "", "", "", "󰙯", "󰎁", "", "", "󰣇" };
@@ -41,14 +68,22 @@ static const Rule rules[] = {
 	 */
 	/* class     instance  title           tags mask  isfloating  isterminal  noswallow  monitor */
 	{ "Gimp",    NULL,     NULL,           0,         1,          0,           0,        -1 },
-	{ "Firefox", NULL,     NULL,           1 << 8,    0,          0,          -1,        -1 },
-	{ "librewolf", NULL,     NULL,           1 << 1,    0,          0,          -1,        -1 },
-	{ "St",      NULL,     NULL,           0,         0,          1,           0,        -1 },
-	{ "ghostty",      NULL,     NULL,           0,         0,          1,           0,        -1 },
-	{ "steam", NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
-	{ "Sober", NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
+	{ "librewolf", NULL,   NULL,           1 << 1,    0,          0,          -1,        -1 },
+	{ "Spotify",   NULL,     NULL,           1 << 2,    0,          0,          -1,        -1 },
+	{ "steam",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
+	{ "Sober",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
+	{ "osu!",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
 	{ "vesktop", NULL,     NULL,           1 << 4,    0,          0,          -1,        -1 },
+	{ "org.pwmt.zathura",   NULL,     NULL,           1 << 6,    0,          0,          -1,        -1 },
+	{ "obs",   NULL,     NULL,           1 << 7,    0,          0,          -1,        -1 },
 	{ NULL,      NULL,     "Event Tester", 0,         0,          0,           1,        -1 }, /* xev */
+  { TERMCLASS, NULL,     NULL,           0,         0,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spterm",       SPTAG(0),  1,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spfm",         SPTAG(1),  1,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spncm",        SPTAG(2),  1,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spclock",      SPTAG(3),  1,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spcava",       SPTAG(4),  1,          1,          0,         -1 },
+  { TERMCLASS, NULL,     "spmanga",      SPTAG(5),  1,          1,          0,         -1 },
 };
 
 /* layout(s) */
@@ -63,9 +98,9 @@ static const int refreshrate = 120;  /* refresh rate (per second) for client mov
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
-	{ "[]=",      tile },    /* first entry is default */
-	{ "[M]",      monocle },
-	{ "[@]",      spiral },
+	{ "|󱃢|",      tile },    /* first entry is default */
+	{ "|󰨇|",      monocle },
+	{ "|󰑦|",      spiral },
 //	{ "[\\]",     dwindle },
 //	{ "H[]",      deck },
 //	{ "TTT",      bstack },
@@ -76,8 +111,7 @@ static const Layout layouts[] = {
 //	{ ":::",      gaplessgrid },
 //	{ "|M|",      centeredmaster },
 //	{ ">M>",      centeredfloatingmaster },
-	{ "><>",      NULL },    /* no layout function means floating behavior */
-	{ NULL,       NULL },
+	{ "|󰉧|",      NULL },    /* no layout function means floating behavior */
 };
 
 /* key definitions */
@@ -94,9 +128,7 @@ static const Layout layouts[] = {
 /* commands */
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", NULL };
-static const char *termcmd[]  = { "ghostty", NULL };
-static const char scratchpadname[] = "scratchpad";
-static const char *scratchpadcmd[] = { "ghostty", "--title=scratchpad", "--window-width=120", "--window-height=30", NULL };
+static const char *termcmd[]  = { TERMINAL, NULL };
 static const char *rofi[]  = { "rofi", "-show", "drun", NULL };
 
 #include <X11/XF86keysym.h>
@@ -104,7 +136,6 @@ static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	{ MODKEY,                       XK_r,      spawn,          {.v = dmenucmd } },
 	{ MODKEY,                       XK_Return, spawn,          {.v = termcmd } },
-	{ MODKEY|ShiftMask,             XK_Return,  togglescratch,  {.v = scratchpadcmd } },
 	{ MODKEY,                       XK_d,      spawn,          {.v = rofi } },
 	{ MODKEY,                       XK_x,      incrgaps,       {.i = -1 } },
 	{ 0,                            XK_Print,  spawn,          SHCMD("flameshot full") },
@@ -116,9 +147,13 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_MonBrightnessUp,      spawn,       SHCMD("brightnessctl s +5%") },
 	{ 0,                            XF86XK_MonBrightnessDown,      spawn,       SHCMD("brightnessctl s 5%-") },
 	{ MODKEY|ControlMask,           XK_l,      spawn,          SHCMD("slock") },
-	{ MODKEY,                       XK_b,      spawn,          SHCMD("librewolf") },
-	{ MODKEY|ShiftMask,             XK_m,      spawn,          SHCMD("ghostty -e mux s") },
-	{ MODKEY|ShiftMask,             XK_a,      spawn,          SHCMD("ghostty -e ani-cli") },
+	{ MODKEY,                       XK_b,      spawn,          SHCMD(BROWSER) },
+	{ MODKEY|ShiftMask,             XK_Return,      togglescratch,  {.ui = 0 }},
+	{ MODKEY|ShiftMask,             XK_t,      togglescratch,  {.ui = 1 }},
+	{ MODKEY,                       XK_e,      togglescratch,  {.ui = 2 }},
+	{ MODKEY,                       XK_a,      togglescratch,  {.ui = 3 }},
+	{ MODKEY,                       XK_c,      togglescratch,  {.ui = 4 }},
+	{ MODKEY|ShiftMask,             XK_a,      togglescratch,  {.ui = 5 }},
 	{ MODKEY,                       XK_z,      incrgaps,       {.i = +1 } },
 	{ MODKEY|ControlMask,           XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
@@ -163,7 +198,7 @@ static const Button buttons[] = {
 	{ ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
 	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
 	{ ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
-	{ ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
+	{ ClkClientWin,         MODKEY,         Button1,        resizemouse,    {0} },
 	{ ClkTagBar,            0,              Button1,        view,           {0} },
 	{ ClkTagBar,            0,              Button3,        toggleview,     {0} },
 	{ ClkTagBar,            MODKEY,         Button1,        tag,            {0} },
