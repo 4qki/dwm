@@ -40,12 +40,12 @@ typedef struct {
 	const void *cmd;
 } Sp;
 
-const char *spcmd1[] = {"ghostty", "--title=spterm", "--window-width=120", "--window-height=28", NULL };
-const char *spcmd2[] = {"ghostty", "--title=spfm", "--window-width=120", "--window-height=28", "-e", "ranger", NULL };
-const char *spcmd3[] = {"ghostty", "--title=spncm", "--window-width=120", "--window-height=28", "-e", "ncmpcpp", NULL };
-const char *spcmd4[] = {"ghostty", "--title=spclock", "--window-width=120", "--window-height=28", "-e", "tty-clock", "-cC", "6", NULL };
-const char *spcmd5[] = {"ghostty", "--title=spcava", "--window-width=120", "--window-height=28", "-e", "cava", NULL };
-const char *spcmd6[] = {"ghostty", "--title=spmanga", "--window-width=120", "--window-height=28", "-e", "manga-tui", NULL };
+const char *spcmd1[] = {TERMINAL, "--title=spterm", "--window-width=120", "--window-height=28", NULL };
+const char *spcmd2[] = {TERMINAL, "--title=spfm", "--window-width=120", "--window-height=28", "-e", "ranger", NULL };
+const char *spcmd3[] = {TERMINAL, "--title=spncm", "--window-width=120", "--window-height=28", "-e", "ncmpcpp", NULL };
+const char *spcmd4[] = {TERMINAL, "--title=spclock", "--window-width=120", "--window-height=28", "-e", "tty-clock", "-cC", "6", NULL };
+const char *spcmd5[] = {TERMINAL, "--title=spcava", "--window-width=120", "--window-height=28", "-e", "cava", NULL };
+const char *spcmd6[] = {TERMINAL, "--title=spmanga", "--window-width=120", "--window-height=28", "-e", "manga-tui", NULL };
 
 static Sp scratchpads[] = {
 	/* name          cmd  */
@@ -69,13 +69,13 @@ static const Rule rules[] = {
 	/* class     instance  title           tags mask  isfloating  isterminal  noswallow  monitor */
 	{ "Gimp",    NULL,     NULL,           0,         1,          0,           0,        -1 },
 	{ "librewolf", NULL,   NULL,           1 << 1,    0,          0,          -1,        -1 },
-	{ "Spotify",   NULL,     NULL,           1 << 2,    0,          0,          -1,        -1 },
+	{ "Spotify", NULL,     NULL,           1 << 2,    0,          0,          -1,        -1 },
 	{ "steam",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
 	{ "Sober",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
-	{ "osu!",   NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
+	{ "osu!",    NULL,     NULL,           1 << 3,    0,          0,          -1,        -1 },
 	{ "vesktop", NULL,     NULL,           1 << 4,    0,          0,          -1,        -1 },
-	{ "org.pwmt.zathura",   NULL,     NULL,           1 << 6,    0,          0,          -1,        -1 },
-	{ "obs",   NULL,     NULL,           1 << 7,    0,          0,          -1,        -1 },
+	{ "org.pwmt.zathura",  NULL,           NULL,      1 << 6,     0,          0,          -1,        -1 },
+	{ "obs",     NULL,     NULL,           1 << 7,    0,          0,          -1,        -1 },
 	{ NULL,      NULL,     "Event Tester", 0,         0,          0,           1,        -1 }, /* xev */
   { TERMCLASS, NULL,     NULL,           0,         0,          1,          0,         -1 },
   { TERMCLASS, NULL,     "spterm",       SPTAG(0),  1,          1,          0,         -1 },
@@ -101,16 +101,6 @@ static const Layout layouts[] = {
 	{ "|󱃢|",      tile },    /* first entry is default */
 	{ "|󰨇|",      monocle },
 	{ "|󰑦|",      spiral },
-//	{ "[\\]",     dwindle },
-//	{ "H[]",      deck },
-//	{ "TTT",      bstack },
-//	{ "===",      bstackhoriz },
-//	{ "HHH",      grid },
-//	{ "###",      nrowgrid },
-//	{ "---",      horizgrid },
-//	{ ":::",      gaplessgrid },
-//	{ "|M|",      centeredmaster },
-//	{ ">M>",      centeredfloatingmaster },
 	{ "|󰉧|",      NULL },    /* no layout function means floating behavior */
 };
 
@@ -153,7 +143,9 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_e,      togglescratch,  {.ui = 2 }},
 	{ MODKEY,                       XK_a,      togglescratch,  {.ui = 3 }},
 	{ MODKEY,                       XK_c,      togglescratch,  {.ui = 4 }},
-	{ MODKEY|ShiftMask,             XK_a,      togglescratch,  {.ui = 5 }},
+	{ MODKEY|ShiftMask,             XK_m,      togglescratch,  {.ui = 5 }},
+	{ MODKEY|ShiftMask,             XK_a,      togglegaps,     {0}},
+	{ MODKEY|ShiftMask,             XK_d,      defaultgaps,    {0}},
 	{ MODKEY,                       XK_z,      incrgaps,       {.i = +1 } },
 	{ MODKEY|ControlMask,           XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
